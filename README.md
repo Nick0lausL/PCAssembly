@@ -12,6 +12,26 @@ Through an on-screen simulation, users will interact with computer components wh
 
 The aim is to create an intuitive learning environment that reduces errors, improves task efficiency, and minimises cognitive workload.
 
+## How to run Code
+
+```bash
+# If your ubuntu machine is not updated or does not have python please run these 2 steps otherwise skip them.
+
+sudo apt update
+sudo apt install python3 python3-venv python3-pip
+
+# This creates the environment and installs flask
+
+python3 -m venv .venv
+source .venv/bin/activate
+pip install Flask
+
+# Now to run the PCAssembly server run this:
+
+python3 server.py
+  
+```
+
 ## Research Question
 
 Does augmented reality guidance that highlights the correct component and displays one instruction at a time help users complete computer maintenance tasks faster and with fewer errors than traditional manuals, without compromising safety?
