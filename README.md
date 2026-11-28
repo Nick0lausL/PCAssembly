@@ -27,7 +27,9 @@ source .venv/bin/activate
 pip install Flask
 
 # Now to run the PCAssembly server run this:
+# (if you already ran the source command previously you can skip over it)
 
+source .venv/bin/activate
 python3 server.py
   
 ```
