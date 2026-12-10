@@ -8,12 +8,12 @@
   </head>
   <body>
     <header class="top-navbar">
-      <a href="#start" id="brand-home-link" class="brand-title">PCAssembly</a>
+      <span id="brand-home-link" class="brand-title">PCAssembly</span>
 
-      <nav class="nav-links">
-        <button type="button" class="nav-link active" id="nav-start-btn">Setup</button>
-        <button type="button" class="nav-link" id="nav-sim-btn">Simulator</button>
-        <button type="button" class="nav-link" id="nav-results-btn">Results</button>
+      <nav class="nav-links" aria-label="Current stage">
+        <span class="nav-link active" id="nav-start-btn" aria-current="step">Setup</span>
+        <span class="nav-link" id="nav-sim-btn">Simulator</span>
+        <span class="nav-link" id="nav-results-btn">Results</span>
       </nav>
 
       <div class="navbar-actions">
@@ -222,17 +222,27 @@
 
       <!-- sim -->
       <section id="assembly-screen" class="screen">
-        <div id="hazard-banner" class="hazard-banner">
-          <div>
+        <!-- centered safety hazard modal -->
+        <div id="hazard-banner" class="hazard-banner" role="alertdialog" aria-modal="true" aria-labelledby="hazard-title-text" aria-describedby="hazard-desc-text">
+          <div class="hazard-modal">
+            <div class="hazard-badge">⚠ IMMEDIATE SAFETY HAZARD</div>
             <div class="hazard-title" id="hazard-title-text">
               WARNING!
             </div>
             <div class="hazard-desc" id="hazard-desc-text">
               Wait! Click OK before touching anything
             </div>
+            <div class="hazard-actions">
+              <button type="button" class="btn btn-danger hazard-confirm-btn" id="acknowledge-hazard-btn">
+                OK, got it
+              </button>
+            </div>
           </div>
-          <button type="button" class="btn btn-danger" id="acknowledge-hazard-btn">
-            OK, got it
+        </div>
+
+        <div class="sim-top-controls">
+          <button type="button" class="btn btn-secondary" id="sim-go-back-btn">
+            ← Go Back
           </button>
         </div>
 
@@ -556,7 +566,7 @@
           <aside class="task-sidebar">
             <div class="panel-card">
               <div class="stage-header-bar" style="margin-bottom: 8px; padding-bottom: 8px;">
-                <h3 class="panel-heading" id="sidebar-task-title">Current Step</h3>
+                <h3 class="panel-heading" id="sidebar-task-title">Manual instructions</h3>
                 <button type="button" class="btn btn-secondary" id="pause-resume-btn">
                   Pause
                 </button>
@@ -566,6 +576,11 @@
                 <div id="subtasks-container" style="margin-top: 8px;">
                   <span class="form-label">To do:</span>
                   <ul class="subtask-list" id="current-step-subtasks"></ul>
+                </div>
+
+                <div id="consequences-container" class="consequences-section">
+                  <span class="form-label consequences-label">If done wrong</span>
+                  <p class="consequences-text" id="current-step-consequences"></p>
                 </div>
               </div>
 
@@ -648,6 +663,10 @@
             <div class="log-row">
               <span>Pauses &amp; Hazards:</span>
               <strong id="log-pauses-hazards">0 Pauses · 0 ms avg reaction</strong>
+            </div>
+            <div class="log-row">
+              <span>Coolant Red Time:</span>
+              <strong id="log-coolant-red-time">0.0s</strong>
             </div>
           </div>
 

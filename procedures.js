@@ -50,42 +50,34 @@ const BASE_INVENTORY_ITEMS = [
   }
 ];
 
-
-
-
-
-
-
 // show/hide items per step
 function getInventoryItemsForStep(stepNumber) {
-    let activeIds = ['hand', 'esd_strap', 'screwdriver', 'wipe', 'thermal_paste'];
+  let activeIds = ['hand', 'esd_strap', 'screwdriver', 'wipe', 'thermal_paste'];
 
-    if (stepNumber <= 8) {
-      activeIds.unshift('new_cpu');
-    }
+  if (stepNumber <= 8) {
+    activeIds.unshift('new_cpu');
+  }
 
-    if (stepNumber >= 5 && stepNumber <= 11) {
-      activeIds.push('cpu_cooler_item');
-    }
+  if (stepNumber >= 5 && stepNumber <= 11) {
+    activeIds.push('cpu_cooler_item');
+  }
 
-    if (stepNumber >= 8) {
-      activeIds.push('old_cpu_item');
-    }
+  if (stepNumber >= 8) {
+    activeIds.push('old_cpu_item');
+  }
 
-    return activeIds
-      .map((id) => BASE_INVENTORY_ITEMS.find((item) => item.id === id))
-      .filter(Boolean);
+  return activeIds
+    .map((id) => BASE_INVENTORY_ITEMS.find((item) => item.id === id))
+    .filter(Boolean);
 }
 
-
-// add AMD 
+// add AMD
 const CPU_MODELS = {
   intel_i5: {
     id: 'intel_i5',
     name: 'i5-13600K'
   }
 };
-
 
 // AR box
 const PC_COMPONENTS = [
@@ -98,8 +90,6 @@ const PC_COMPONENTS = [
   { id: 'ram_slots', name: 'RAM', x: 545, y: 135, width: 90, height: 210 },
   { id: 'gpu_slot', name: 'RTX 2060', x: 215, y: 352, width: 340, height: 64 }
 ];
-
-
 
 // steps
 const CPU_REPLACEMENT_STEPS = [
@@ -115,6 +105,8 @@ const CPU_REPLACEMENT_STEPS = [
       'Pick Hand Tool',
       'Click the red PSU switch in the bottom left'
     ],
+    ifDoneWrong:
+      'Working inside a live PC can short-circuit the motherboard or power supply, permanently frying hardware or giving you an electrical shock.',
     hazardWarning: null
   },
   {
@@ -129,6 +121,8 @@ const CPU_REPLACEMENT_STEPS = [
       'Pick Wrist Strap',
       'Click Ground at the top left'
     ],
+    ifDoneWrong:
+      'Skipping ESD grounding lets static electricity jump from your hand into the motherboard or CPU, which can silently damage microcircuits or stop the system from booting.',
     hazardWarning: null
   },
   {
@@ -143,6 +137,8 @@ const CPU_REPLACEMENT_STEPS = [
       'Pick Hand Tool',
       'Click CPU_FAN above the cooler'
     ],
+    ifDoneWrong:
+      'Pulling by the wires or lifting the cooler while still plugged in can rip the fan header off the motherboard or snap the cable, leaving the cooler unusable.',
     hazardWarning: null
   },
   {
@@ -157,6 +153,8 @@ const CPU_REPLACEMENT_STEPS = [
       'Pick Screwdriver',
       'Click CPU Fan to unscrew and take it off'
     ],
+    ifDoneWrong:
+      'Slipping with the screwdriver can gouge copper traces on the motherboard, and yanking a stuck cooler straight up can strain the socket or strip the mounting screws.',
     hazardWarning: {
       id: 'hazard_hot_heatsink',
       title: 'Hold on - Heatsink is still hot!',
@@ -176,6 +174,8 @@ const CPU_REPLACEMENT_STEPS = [
       'Pick Alcohol Wipes',
       'Click the old CPU to wipe the paste off'
     ],
+    ifDoneWrong:
+      'Leaving crusty old paste behind traps air pockets that cause overheating, while wiping carelessly can push paste residue or excess liquid onto nearby motherboard components.',
     hazardWarning: null
   },
   {
@@ -190,6 +190,8 @@ const CPU_REPLACEMENT_STEPS = [
       'Pick Hand Tool',
       'Click the metal lever on the right of the cpu'
     ],
+    ifDoneWrong:
+      'Forcing the retention arm the wrong way or letting it spring up uncontrolled can warp the locking frame or scratch the delicate circuit board right next to the socket.',
     hazardWarning: null
   },
   {
@@ -204,6 +206,8 @@ const CPU_REPLACEMENT_STEPS = [
       'Use Hand Tool',
       'Click the old CPU to take it out'
     ],
+    ifDoneWrong:
+      'Lifting at an angle or accidentally dropping the CPU back into the open socket can bend dozens of tiny gold socket pins, often ruining the entire motherboard.',
     hazardWarning: null
   },
   {
@@ -218,6 +222,8 @@ const CPU_REPLACEMENT_STEPS = [
       'Pick Second CPU in Inventory',
       'Click the empty socket to put it in'
     ],
+    ifDoneWrong:
+      'Rotating the chip incorrectly or pressing it down instead of letting it drop gently into place can crush socket pins and prevent the computer from starting.',
     hazardWarning: {
       id: 'hazard_bent_pins',
       title: 'Careful - Socket pins!',
@@ -237,6 +243,8 @@ const CPU_REPLACEMENT_STEPS = [
       'Pick Hand Tool',
       'Click the metal lever to lock it'
     ],
+    ifDoneWrong:
+      'Clamping the retention lever while the CPU is slightly crooked applies heavy downward force that can crack the processor substrate or bend the pins underneath.',
     hazardWarning: null
   },
   {
@@ -251,6 +259,8 @@ const CPU_REPLACEMENT_STEPS = [
       'Pick Thermal Paste',
       'Click the middle of the new CPU'
     ],
+    ifDoneWrong:
+      'Using too little paste leaves bare metal spots that cause rapid overheating, while using far too much can squeeze paste out over the edges and contaminate the socket.',
     hazardWarning: null
   },
   {
@@ -265,6 +275,8 @@ const CPU_REPLACEMENT_STEPS = [
       'Pick CPU Cooler from Inventory',
       'Click over the cpu to place it back'
     ],
+    ifDoneWrong:
+      'Sliding or lifting the cooler repeatedly after touching the paste creates air bubbles and uneven coverage, leading to poor heat transfer and loud fan speeds.',
     hazardWarning: null
   },
   {
@@ -279,6 +291,8 @@ const CPU_REPLACEMENT_STEPS = [
       'Pick Screwdriver',
       'Click CPU Fan to screw it back in'
     ],
+    ifDoneWrong:
+      'Tightening one corner all the way first creates uneven pressure that can flex the motherboard, while leaving screws too loose stops the cooler from making firm thermal contact.',
     hazardWarning: null
   },
   {
@@ -293,6 +307,8 @@ const CPU_REPLACEMENT_STEPS = [
       'Pick Hand Tool',
       'Click CPU_FAN above the cooler'
     ],
+    ifDoneWrong:
+      'Forgetting this cable or forcing it onto the wrong header stops the fan from spinning on startup, causing the CPU to overheat and trigger an emergency shutdown within minutes.',
     hazardWarning: null
   },
   {
@@ -307,53 +323,52 @@ const CPU_REPLACEMENT_STEPS = [
       'Pick Hand Tool',
       'Click the PSU switch in the bottom left'
     ],
+    ifDoneWrong:
+      'Restoring power before checking that loose screws, tools, and stray cables are clear of the motherboard can cause an immediate short circuit or jam the cooling fans.',
     hazardWarning: null
   }
 ];
 
-
-
-
 // check click
 function validateStepAction(currentStep, clickedComponentId, selectedToolId, isPaused, activeHazard) {
-    if (isPaused) {
-      return {
-        valid: false,
-        errorType: 'paused_interaction',
-        message: 'Game is paused! Click Resume first'
-      };
-    }
-
-    if (activeHazard && !activeHazard.acknowledged) {
-      return {
-        valid: false,
-        errorType: 'unacknowledged_hazard',
-        message: 'Click OK on the warning banner before clicking anything.'
-      };
-    }
-
-    if (clickedComponentId !== currentStep.targetComponentId) {
-      return {
-        valid: false,
-        errorType: 'wrong_component',
-        message: 'Wrong part!'
-      };
-    }
-
-    let allowedIds = currentStep.acceptedToolIds || [currentStep.requiredToolId];
-    if (!allowedIds.includes(selectedToolId)) {
-      let reqItem = BASE_INVENTORY_ITEMS.find((i) => i.id === currentStep.requiredToolId);
-      let reqName = reqItem ? reqItem.shortLabel : currentStep.requiredToolId;
-      return {
-        valid: false,
-        errorType: 'wrong_tool',
-        message: 'Wrong tool! You need ' + reqName
-      };
-    }
-
+  if (isPaused) {
     return {
-      valid: true,
-      errorType: null,
-      message: 'Step ' + currentStep.stepNumber + ' done!'
+      valid: false,
+      errorType: 'paused_interaction',
+      message: 'Game is paused! Click Resume first'
     };
+  }
+
+  if (activeHazard && !activeHazard.acknowledged) {
+    return {
+      valid: false,
+      errorType: 'unacknowledged_hazard',
+      message: 'Click OK on the warning banner before clicking anything.'
+    };
+  }
+
+  if (clickedComponentId !== currentStep.targetComponentId) {
+    return {
+      valid: false,
+      errorType: 'wrong_component',
+      message: 'Wrong part!'
+    };
+  }
+
+  let allowedIds = currentStep.acceptedToolIds || [currentStep.requiredToolId];
+  if (!allowedIds.includes(selectedToolId)) {
+    let reqItem = BASE_INVENTORY_ITEMS.find((i) => i.id === currentStep.requiredToolId);
+    let reqName = reqItem ? reqItem.shortLabel : currentStep.requiredToolId;
+    return {
+      valid: false,
+      errorType: 'wrong_tool',
+      message: 'Wrong tool! You need ' + reqName
+    };
+  }
+
+  return {
+    valid: true,
+    errorType: null,
+    message: 'Step ' + currentStep.stepNumber + ' done!'
+  };
 }

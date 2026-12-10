@@ -1,4 +1,3 @@
-
 // state
 let currentScreen = 'start';
 let participantId = 'Player 1';
@@ -11,6 +10,8 @@ let selectedToolId = 'hand';
 let isPaused = false;
 let activeHazard = null;
 let coolantPsi = 50;
+let coolantRedTotalMs = 0;
+let coolantRedStartMs = null;
 
 let metricsSession = null;
 let sessionId = null;
@@ -18,8 +19,6 @@ let lastFinalizedSummary = null;
 let savedRecords = [];
 let uiTimerId = null;
 let secondaryTimerId = null;
-
-
 
 function initApp() {
   savedRecords = loadSavedMetrics();
@@ -29,35 +28,30 @@ function initApp() {
   updateStartScreenSummary();
 }
 
+// coolant red-zone timing helpers
+function startCoolantRedTracking() {
+  if (coolantRedStartMs === null) {
+    coolantRedStartMs = Date.now();
+  }
+}
+
+function stopCoolantRedTracking() {
+  if (coolantRedStartMs !== null) {
+    coolantRedTotalMs += Date.now() - coolantRedStartMs;
+    coolantRedStartMs = null;
+  }
+}
+
+function getCoolantRedSec() {
+  let totalMs = coolantRedTotalMs;
+  if (coolantRedStartMs !== null && !isPaused) {
+    totalMs += Date.now() - coolantRedStartMs;
+  }
+  return Number((totalMs / 1000).toFixed(2));
+}
 
 // events
 function bindEvents() {
-  document.getElementById('brand-home-link').addEventListener('click', function (e) {
-    e.preventDefault();
-    switchScreen('start');
-  });
-
-  document.getElementById('nav-start-btn').addEventListener('click', function () {
-    switchScreen('start');
-  });
-
-  document.getElementById('nav-sim-btn').addEventListener('click', function () {
-      if (!sessionId) {
-        startSimulation();
-      } else {
-        switchScreen('assembly');
-      }
-  });
-
-
-  document.getElementById('nav-results-btn').addEventListener('click', function () {
-    if (lastFinalizedSummary) {
-      switchScreen('complete');
-    } else {
-      switchScreen('start');
-    }
-  });
-
   document.getElementById('top-export-csv-btn').addEventListener('click', function () {
     window.location.href = '/api/results/csv';
   });
@@ -85,23 +79,20 @@ function bindEvents() {
     enableSecondaryTask = e.target.checked;
   });
 
-
-
-
-
   document.getElementById('reset-config-btn').addEventListener('click', resetStartForm);
   document.getElementById('run-sim-btn').addEventListener('click', startSimulation);
 
   let cpuIconBtn = document.getElementById('cpu-icon-launch-btn');
   cpuIconBtn.addEventListener('click', startSimulation);
 
+  document.getElementById('sim-go-back-btn').addEventListener('click', leaveSimulationToStart);
+
   let parts = document.querySelectorAll('.pc-part');
   parts.forEach(function (partEl) {
-      partEl.addEventListener('click', function () {
-        let compId = partEl.getAttribute('data-component-id');
-        // console.log('clicked:', compId);
-        if (compId) handleComponentInteraction(compId);
-      });
+    partEl.addEventListener('click', function () {
+      let compId = partEl.getAttribute('data-component-id');
+      if (compId) handleComponentInteraction(compId);
+    });
   });
 
   document.getElementById('pause-resume-btn').addEventListener('click', togglePause);
@@ -127,22 +118,55 @@ function bindEvents() {
   });
 }
 
-
+function leaveSimulationToStart() {
+  stopSimulationTimers();
+  stopCoolantRedTracking();
+  hideHazardBanner();
+  sessionId = null;
+  activeHazard = null;
+  isPaused = false;
+  coolantPsi = 50;
+  coolantRedTotalMs = 0;
+  coolantRedStartMs = null;
+  document.getElementById('pause-resume-btn').textContent = 'Pause';
+  document.getElementById('sim-status-label').textContent = '● ACTIVE';
+  switchScreen('start');
+}
 
 function switchScreen(screenName) {
-    currentScreen = screenName;
+  currentScreen = screenName;
 
-    document.getElementById('start-screen').classList.toggle('active', screenName === 'start');
-    document.getElementById('assembly-screen').classList.toggle('active', screenName === 'assembly');
-    document.getElementById('complete-screen').classList.toggle('active', screenName === 'complete');
+  document.getElementById('start-screen').classList.toggle('active', screenName === 'start');
+  document.getElementById('assembly-screen').classList.toggle('active', screenName === 'assembly');
+  document.getElementById('complete-screen').classList.toggle('active', screenName === 'complete');
 
-    document.getElementById('nav-start-btn').classList.toggle('active', screenName === 'start');
-    document.getElementById('nav-sim-btn').classList.toggle('active', screenName === 'assembly');
-    document.getElementById('nav-results-btn').classList.toggle('active', screenName === 'complete');
+  let navMap = {
+    start: document.getElementById('nav-start-btn'),
+    assembly: document.getElementById('nav-sim-btn'),
+    complete: document.getElementById('nav-results-btn')
+  };
 
-    if (screenName !== 'assembly') {
-      stopSimulationTimers();
+  Object.keys(navMap).forEach(function (key) {
+    let el = navMap[key];
+    if (!el) return;
+    let isActive = key === screenName;
+    el.classList.toggle('active', isActive);
+    if (isActive) {
+      el.setAttribute('aria-current', 'step');
+    } else {
+      el.removeAttribute('aria-current');
     }
+  });
+
+  if (screenName !== 'assembly') {
+    stopSimulationTimers();
+    stopCoolantRedTracking();
+  } else if (sessionId) {
+    startSimulationTimers();
+    if (!isPaused && enableSecondaryTask && coolantPsi > 65) {
+      startCoolantRedTracking();
+    }
+  }
 }
 
 function updateStartScreenSummary() {
@@ -170,6 +194,12 @@ async function startSimulation() {
   isPaused = false;
   activeHazard = null;
   coolantPsi = 50;
+  coolantRedTotalMs = 0;
+  coolantRedStartMs = null;
+
+  hideHazardBanner();
+  document.getElementById('pause-resume-btn').textContent = 'Pause';
+  document.getElementById('sim-status-label').textContent = '● ACTIVE';
 
   const res = await fetch('/api/session/start', {
     method: 'POST',
@@ -195,8 +225,6 @@ async function startSimulation() {
   updateFeedbackBanner('Pick a tool and click a part', 'neutral');
   startSimulationTimers();
 }
-
-
 
 // icons
 function getInventoryIconSvg(itemId) {
@@ -325,13 +353,17 @@ function renderCurrentStep() {
   let subtasksList = document.getElementById('current-step-subtasks');
   subtasksList.innerHTML = step.subtasks.map((st) => '<li>' + st + '</li>').join('');
 
+  let consequencesEl = document.getElementById('current-step-consequences');
+  if (consequencesEl) {
+    consequencesEl.textContent = step.ifDoneWrong || '';
+  }
+
   document.getElementById('step-back-btn').disabled = currentStepIndex === 0;
 
   updateMotherboardVisuals(step.stepNumber);
   renderAROverlay(step);
   renderInventory();
 }
-
 
 // update svg
 function updateMotherboardVisuals(stepNumber) {
@@ -440,10 +472,14 @@ function renderFullWrittenManual() {
   if (!container) return;
 
   container.innerHTML = CPU_REPLACEMENT_STEPS.map(function (s) {
+    let combinedText = s.ifDoneWrong
+      ? s.instructionManual + '\n\nIf done wrong: ' + s.ifDoneWrong
+      : s.instructionManual;
+
     return `
       <div class="manual-entry">
         <strong>Step ${s.stepNumber}: ${s.title}</strong>
-        <p style="margin-top: 4px;">${s.instructionManual}</p>
+        <p class="manual-step-text">${combinedText}</p>
       </div>
     `;
   }).join('');
@@ -457,7 +493,8 @@ async function handleComponentInteraction(clickedComponentId) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       componentId: clickedComponentId,
-      toolId: selectedToolId
+      toolId: selectedToolId,
+      coolantRedSec: getCoolantRedSec()
     })
   });
   const result = await res.json();
@@ -472,7 +509,10 @@ async function handleComponentInteraction(clickedComponentId) {
   updateFeedbackBanner(result.message, 'success');
 
   if (result.completed && result.summary) {
+    stopCoolantRedTracking();
     stopSimulationTimers();
+    hideHazardBanner();
+    sessionId = null;
     lastFinalizedSummary = result.summary;
     renderCompleteScreen(result.summary);
     switchScreen('complete');
@@ -505,8 +545,6 @@ function updateFeedbackBanner(message, statusType) {
   if (statusType === 'warning') banner.classList.add('warning');
 }
 
-
-
 function triggerHazard(hazardObj) {
   activeHazard = {
     id: hazardObj.id,
@@ -516,11 +554,11 @@ function triggerHazard(hazardObj) {
     acknowledged: false
   };
 
-  document.getElementById('hazard-title-text').textContent = '▲ ' + hazardObj.title;
+  document.getElementById('hazard-title-text').textContent = hazardObj.title;
   document.getElementById('hazard-desc-text').textContent = hazardObj.message;
   document.getElementById('hazard-banner').classList.add('visible');
 
-  updateFeedbackBanner('Wait! Click "OK, got it" on the warning first', 'warning');
+  updateFeedbackBanner('Wait! Click "OK, got it" on the safety warning first', 'warning');
 }
 
 function hideHazardBanner() {
@@ -546,13 +584,17 @@ async function togglePause() {
   const data = await res.json();
 
   isPaused = data.isPaused;
+  if (isPaused) {
+    stopCoolantRedTracking();
+  } else if (enableSecondaryTask && coolantPsi > 65) {
+    startCoolantRedTracking();
+  }
+
   document.getElementById('pause-resume-btn').textContent = isPaused ? 'Resume' : 'Pause';
   document.getElementById('sim-status-label').textContent = isPaused ? '❚❚ PAUSED' : '● ACTIVE';
   syncHeaderFromState(data.state);
   updateFeedbackBanner(data.message, isPaused ? 'warning' : 'neutral');
 }
-
-
 
 // timers
 function startSimulationTimers() {
@@ -568,9 +610,13 @@ function startSimulationTimers() {
     if (isPaused || !sessionId || !enableSecondaryTask) return;
 
     coolantPsi = Math.min(100, coolantPsi + 4);
+    if (coolantPsi > 65) {
+      startCoolantRedTracking();
+    }
     renderSecondaryTaskGauge();
 
     if (coolantPsi >= 100) {
+      stopCoolantRedTracking();
       finishSimulation(true);
     }
   }, 3600);
@@ -590,6 +636,7 @@ function stopSimulationTimers() {
 function stabilizeCoolant() {
   if (isPaused || !sessionId) return;
   coolantPsi = 45;
+  stopCoolantRedTracking();
   renderSecondaryTaskGauge();
 }
 
@@ -611,6 +658,7 @@ function renderSecondaryTaskGauge() {
     }
   }
 }
+
 function syncHeaderFromState(state) {
   if (!state) return;
   document.getElementById('live-timer').textContent = state.elapsedSec.toFixed(1) + 's';
@@ -628,13 +676,21 @@ async function updateLiveMetricsHeader() {
 }
 
 async function finishSimulation(overheated) {
+  stopCoolantRedTracking();
   stopSimulationTimers();
+  hideHazardBanner();
   if (!sessionId) return;
 
-  const res = await fetch(`/api/session/${sessionId}/finish`, {
+  const activeSessionId = sessionId;
+  sessionId = null;
+
+  const res = await fetch(`/api/session/${activeSessionId}/finish`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ overheated: Boolean(overheated) })
+    body: JSON.stringify({
+      overheated: Boolean(overheated),
+      coolantRedSec: getCoolantRedSec()
+    })
   });
   const summary = await res.json();
 
@@ -664,6 +720,8 @@ function renderCompleteScreen(summary) {
     summary.totalErrors + ' (' + summary.wrongComponentErrors + ' wrong part, ' + summary.wrongToolErrors + ' wrong tool)';
   document.getElementById('log-pauses-hazards').textContent =
     summary.pauseCount + ' Pauses · ' + summary.avgHazardReactionMs + ' ms avg reaction';
+  document.getElementById('log-coolant-red-time').textContent =
+    (summary.coolantRedSec ?? 0) + 's';
 }
 
 document.addEventListener('DOMContentLoaded', initApp);

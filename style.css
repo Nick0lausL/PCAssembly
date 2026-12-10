@@ -18,17 +18,14 @@ body {
   font-family: Consolas, 'Courier New', monospace;
 }
 
-
-
-
 .top-navbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 30px;
-    padding: 14px 32px;
-    background-color: #121e40;
-    border-bottom: 1px solid #24386e;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  padding: 14px 32px;
+  background-color: #121e40;
+  border-bottom: 1px solid #24386e;
 }
 
 .brand-title {
@@ -37,9 +34,11 @@ body {
   color: #f1f5f9;
   text-decoration: none;
   white-space: nowrap;
+  cursor: default;
+  user-select: none;
 }
 
-.nav-links{
+.nav-links {
   display: flex;
   align-items: center;
   gap: 24px;
@@ -51,16 +50,18 @@ body {
   font-family: inherit;
   font-size: 14px;
   font-weight: 500;
-  color: #cbd5e1;
-  cursor: pointer;
+  color: #64748b;
+  cursor: default;
+  pointer-events: none;
+  user-select: none;
   white-space: nowrap;
   padding: 4px 0;
   border-bottom: 2px solid transparent;
 }
 
-.nav-link:hover,
 .nav-link.active {
   color: #ffffff;
+  font-weight: 600;
   border-bottom-color: #38bdf8;
 }
 
@@ -68,8 +69,6 @@ body {
   display: flex;
   align-items: center;
 }
-
-
 
 .main-container {
   max-width: 1360px;
@@ -87,21 +86,20 @@ body {
   display: block;
 }
 
-
 /* buttons */
 .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 9px 18px;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    border-radius: 6px;
-    border: 1px solid transparent;
-    cursor: pointer;
-    white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 18px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
 .btn:active {
@@ -142,15 +140,6 @@ body {
   background-color: #dc2626;
 }
 
-
-
-
-
-
-
-
-
-
 .segmented-group {
   display: flex;
   background-color: #0e1836;
@@ -177,8 +166,6 @@ body {
   background-color: #0284c7;
   color: #ffffff;
 }
-
-
 
 /* start page */
 .start-grid {
@@ -239,12 +226,6 @@ body {
   border-top: 1px solid #24386e;
 }
 
-
-
-
-
-
-
 /* cpu start button box */
 .cpu-hero-stage {
   display: flex;
@@ -282,7 +263,6 @@ body {
   border: 2px dashed #365299;
   border-radius: 14px;
   cursor: pointer;
-  /* box-shadow: 0 0 20px #38bdf8; looked a bit too bright */
 }
 
 .cpu-icon-button:hover {
@@ -298,37 +278,80 @@ body {
   margin-top: 10px;
 }
 
-
-
-
-
 /* sim page */
+.sim-top-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: 14px;
+}
+
+/* centered safety hazard modal */
 .hazard-banner {
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    background-color: rgba(239, 68, 68, 0.18);
-    border: 2px solid #ef4444;
-    border-radius: 10px;
-    padding: 16px 20px;
-    margin-bottom: 20px;
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background-color: rgba(4, 9, 24, 0.82);
+  backdrop-filter: blur(4px);
 }
 
 .hazard-banner.visible {
   display: flex;
 }
 
-.hazard-title {
-  font-size: 15px;
-  font-weight: 700;
+.hazard-modal {
+  width: 100%;
+  max-width: 480px;
+  background-color: #1c101b;
+  border: 2.5px solid #ef4444;
+  border-radius: 14px;
+  padding: 28px 26px;
+  text-align: center;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.72),
+    0 0 36px rgba(239, 68, 68, 0.35);
+}
+
+.hazard-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  margin-bottom: 12px;
+  border-radius: 999px;
+  background-color: rgba(239, 68, 68, 0.22);
+  border: 1px solid #ef4444;
   color: #fca5a5;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.hazard-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
 }
 
 .hazard-desc {
-  font-size: 13.5px;
+  font-size: 14.5px;
   color: #f1f5f9;
-  margin-top: 4px;
+  margin-top: 10px;
+  line-height: 1.55;
+}
+
+.hazard-actions {
+  margin-top: 22px;
+  display: flex;
+  justify-content: center;
+}
+
+.hazard-confirm-btn {
+  min-width: 180px;
+  padding: 11px 24px;
+  font-size: 15px;
 }
 
 .assembly-layout {
@@ -338,7 +361,7 @@ body {
   align-items: start;
 }
 
-.stage-header-bar{
+.stage-header-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -356,11 +379,6 @@ body {
   font-size: 13px;
   color: #cbd5e1;
 }
-
-
-
-
-
 
 /* motherboard */
 .motherboard-viewport {
@@ -425,10 +443,6 @@ body {
   color: #fcd34d;
 }
 
-
-
-
-
 /* inventory */
 .inventory-header-row {
   display: flex;
@@ -444,9 +458,9 @@ body {
 }
 
 .inventory-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
 }
 
 .inventory-slot {
@@ -483,10 +497,6 @@ body {
   box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
 }
 
-
-
-
-
 /* right sidebar */
 .task-sidebar {
   display: flex;
@@ -510,8 +520,24 @@ body {
   margin-bottom: 4px;
 }
 
+.consequences-section {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #24386e;
+}
+
+.consequences-label {
+  color: #fcd34d;
+}
+
+.consequences-text {
+  font-size: 12.5px;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+
 .manual-scroll-box {
-  max-height: 180px;
+  max-height: 250px;
   overflow-y: auto;
   background-color: #0e1836;
   border: 1px solid #24386e;
@@ -532,6 +558,12 @@ body {
   margin-bottom: 0;
   padding-bottom: 0;
   border-bottom: none;
+}
+
+.manual-step-text {
+  margin-top: 4px;
+  white-space: pre-line;
+  line-height: 1.45;
 }
 
 .step-nav-controls {

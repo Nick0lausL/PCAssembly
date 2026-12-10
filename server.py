@@ -8,6 +8,13 @@ storage = ResultsStorage(output_dir="results")
 active_sessions: Dict[str, SimulationSession] = {}
 
 
+def _parse_float(value, default: float = 0.0) -> float:
+    try:
+        return max(0.0, float(value))
+    except (TypeError, ValueError):
+        return default
+
+
 # --- Serve existing HTML / CSS / JS frontend ---
 @app.route("/")
 def serve_index():
@@ -44,12 +51,13 @@ def handle_action(session_id: str):
     data = request.get_json(silent=True) or {}
     clicked_component = data.get("componentId", "")
     selected_tool = data.get("toolId", "hand")
+    coolant_red_sec = _parse_float(data.get("coolantRedSec", 0.0))
 
     result = session.validate_action(clicked_component, selected_tool)
 
     # Automatically finalize and save results when the final step succeeds
     if result.get("valid") and result.get("completed"):
-        summary = session.finalize(overheated=False)
+        summary = session.finalize(overheated=False, coolant_red_sec=coolant_red_sec)
         storage.save_record(summary)
         result["summary"] = summary
 
@@ -88,7 +96,11 @@ def finish_session(session_id: str):
         return jsonify({"error": "Session not found"}), 404
 
     data = request.get_json(silent=True) or {}
-    summary = session.finalize(overheated=bool(data.get("overheated", False)))
+    coolant_red_sec = _parse_float(data.get("coolantRedSec", 0.0))
+    summary = session.finalize(
+        overheated=bool(data.get("overheated", False)),
+        coolant_red_sec=coolant_red_sec,
+    )
     storage.save_record(summary)
     return jsonify(summary)
 

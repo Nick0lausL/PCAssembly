@@ -215,6 +215,7 @@ class ResultsStorage:
         "total_paused_sec",
         "hazards_acted_on",
         "avg_hazard_reaction_ms",
+        "coolant_red_sec",
         "overheated",
     ]
 
@@ -266,6 +267,7 @@ class ResultsStorage:
                         r["totalPausedSec"],
                         f"{r['hazardsActedOn']}/{r['hazardsTriggered']}",
                         r["avgHazardReactionMs"],
+                        r.get("coolantRedSec", 0.0),
                         r["overheated"],
                     ])
 
@@ -298,6 +300,7 @@ class SimulationSession:
         self.current_step_index = 0
         self.is_finished = False
         self.overheated = False
+        self.coolant_red_sec = 0.0
         self.final_summary: Optional[Dict[str, Any]] = None
 
         # Completion timing state (monotonic clock avoids system-time drift)
@@ -510,7 +513,11 @@ class SimulationSession:
             "state": self.get_state(),
         }
 
-    def finalize(self, overheated: bool = False) -> Dict[str, Any]:
+    def finalize(
+        self,
+        overheated: bool = False,
+        coolant_red_sec: Optional[float] = None,
+    ) -> Dict[str, Any]:
         """Computes final experiment metrics and closes the session."""
         if self.is_finished and self.final_summary is not None:
             return self.final_summary
@@ -524,6 +531,8 @@ class SimulationSession:
 
         self.is_finished = True
         self.overheated = bool(overheated)
+        if coolant_red_sec is not None:
+            self.coolant_red_sec = round(max(0.0, float(coolant_red_sec)), 2)
 
         total_time_sec = max(0.1, self.get_active_elapsed_sec())
         avg_step_time_sec = (
@@ -575,6 +584,7 @@ class SimulationSession:
             "hazardsTriggered": hazards_triggered,
             "hazardsActedOn": hazards_acted_on,
             "avgHazardReactionMs": avg_hazard_reaction_ms,
+            "coolantRedSec": self.coolant_red_sec,
             "overheated": self.overheated,
             "stepTimesSec": self.step_times_sec,
             "pauseLog": self.pause_log,

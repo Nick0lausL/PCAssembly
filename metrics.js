@@ -1,7 +1,6 @@
 // save in localStorage (no backend)
 const STORAGE_KEY = 'pc_sim_logs';
 
-
 function createMetricsSession(options) {
   let now = Date.now();
   return {
@@ -16,6 +15,7 @@ function createMetricsSession(options) {
     totalPausedMs: 0,
     pauseStartMs: null,
     pauseCount: 0,
+    coolantRedSec: 0,
     stepTimesSec: [],
     errors: [],
     hazardEvents: []
@@ -23,26 +23,26 @@ function createMetricsSession(options) {
 }
 
 function recordStepCompletion(session, stepNumber, stepTitle) {
-    let nowMs = Date.now();
-    let elapsedSec = Number(((nowMs - session.stepStartTimeMs) / 1000).toFixed(2));
-    if (elapsedSec < 0.1) elapsedSec = 0.1;
+  let nowMs = Date.now();
+  let elapsedSec = Number(((nowMs - session.stepStartTimeMs) / 1000).toFixed(2));
+  if (elapsedSec < 0.1) elapsedSec = 0.1;
 
-    let stepErrors = 0;
-    for (let i = 0; i < session.errors.length; i++) {
-      if (session.errors[i].stepNumber === stepNumber) {
-        stepErrors++;
-      }
+  let stepErrors = 0;
+  for (let i = 0; i < session.errors.length; i++) {
+    if (session.errors[i].stepNumber === stepNumber) {
+      stepErrors++;
     }
+  }
 
-    session.stepTimesSec.push({
-      stepNumber: stepNumber,
-      stepTitle: stepTitle,
-      durationSec: elapsedSec,
-      errorsOnStep: stepErrors
-    });
+  session.stepTimesSec.push({
+    stepNumber: stepNumber,
+    stepTitle: stepTitle,
+    durationSec: elapsedSec,
+    errorsOnStep: stepErrors
+  });
 
-    session.stepStartTimeMs = nowMs;
-    return elapsedSec;
+  session.stepStartTimeMs = nowMs;
+  return elapsedSec;
 }
 
 function recordError(session, stepNumber, errorType, detail) {
@@ -67,8 +67,6 @@ function recordHazardResponse(session, hazardId, stepNumber, reactionTimeMs, act
   return entry;
 }
 
-
-
 function finalizeMetricsSummary(session) {
   let endTimeMs = Date.now();
   let rawTotalMs = Math.max(100, endTimeMs - session.startTimeMs - session.totalPausedMs);
@@ -78,7 +76,8 @@ function finalizeMetricsSummary(session) {
   for (let i = 0; i < session.stepTimesSec.length; i++) {
     sum += session.stepTimesSec[i].durationSec;
   }
-  let avgStepTimeSec = session.stepTimesSec.length > 0 ? Number((sum / session.stepTimesSec.length).toFixed(2)) : 0;
+  let avgStepTimeSec =
+    session.stepTimesSec.length > 0 ? Number((sum / session.stepTimesSec.length).toFixed(2)) : 0;
 
   let wrongComponentErrors = session.errors.filter((e) => e.errorType === 'wrong_component').length;
   let wrongToolErrors = session.errors.filter((e) => e.errorType === 'wrong_tool').length;
@@ -110,50 +109,51 @@ function finalizeMetricsSummary(session) {
     hazardsTriggered: hazardCount,
     hazardsActedOn: hazardsActedOn,
     avgHazardReactionMs: avgHazardReactionMs,
+    coolantRedSec: Number((session.coolantRedSec || 0).toFixed(2)),
     stepTimesSec: session.stepTimesSec
   };
 }
 
-
-
 function convertMetricsToCSV(records) {
-    let headers = [
-      'session_id',
-      'timestamp',
-      'player',
-      'mode',
-      'cpu_model',
-      'total_time_sec',
-      'avg_step_time_sec',
-      'total_errors',
-      'wrong_part_errors',
-      'wrong_tool_errors',
-      'safety_violations',
-      'pause_count',
-      'total_paused_sec',
-      'hazards_acted_on',
-      'avg_hazard_reaction_ms'
-    ];
+  let headers = [
+    'session_id',
+    'timestamp',
+    'player',
+    'mode',
+    'cpu_model',
+    'total_time_sec',
+    'avg_step_time_sec',
+    'total_errors',
+    'wrong_part_errors',
+    'wrong_tool_errors',
+    'safety_violations',
+    'pause_count',
+    'total_paused_sec',
+    'hazards_acted_on',
+    'avg_hazard_reaction_ms',
+    'coolant_red_sec'
+  ];
 
-    let rows = records.map((r) => [
-      r.sessionId,
-      r.timestampIso,
-      r.participantId,
-      r.condition,
-      r.cpuModel,
-      r.totalTimeSec,
-      r.avgStepTimeSec,
-      r.totalErrors,
-      r.wrongComponentErrors,
-      r.wrongToolErrors,
-      r.safetyViolations,
-      r.pauseCount,
-      r.totalPausedSec,
-      r.hazardsActedOn + '/' + r.hazardsTriggered,
-      r.avgHazardReactionMs
-    ]);
+  let rows = records.map((r) => [
+    r.sessionId,
+    r.timestampIso,
+    r.participantId,
+    r.condition,
+    r.cpuModel,
+    r.totalTimeSec,
+    r.avgStepTimeSec,
+    r.totalErrors,
+    r.wrongComponentErrors,
+    r.wrongToolErrors,
+    r.safetyViolations,
+    r.pauseCount,
+    r.totalPausedSec,
+    r.hazardsActedOn + '/' + r.hazardsTriggered,
+    r.avgHazardReactionMs,
+    r.coolantRedSec ?? 0
+  ]);
 
-    return [headers.join(','), ...rows.map((row) => row.join(','))].join('\n');
+  return [headers.join(','), ...rows.map((row) => row.join(','))].join('\n');
 }
 
 function loadSavedMetrics() {
